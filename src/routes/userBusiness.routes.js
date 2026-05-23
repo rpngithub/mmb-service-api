@@ -49,7 +49,7 @@ router.post('/', authenticate, authorize('ADMIN'), validate(userBusinessValidato
  *       403:
  *         description: Forbidden
  */
-router.get('/', authenticate, authorize('ADMIN'), controller.getAll);
+router.get('/', authenticate, authorize('ADMIN','DESIGNER'), controller.getAll);
 
 /**
  * @swagger
@@ -106,7 +106,7 @@ router.get('/:id', authenticate, controller.getById);
  *       404:
  *         description: Not found
  */
-router.put('/:id', authenticate, authorize('ADMIN'), validate(userBusinessValidator.updateUserBusiness), controller.update);
+router.put('/:id', authenticate, authorize('ADMIN','DESIGNER'), validate(userBusinessValidator.updateUserBusiness), controller.update);
 
 /**
  * @swagger
