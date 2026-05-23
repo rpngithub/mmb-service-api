@@ -214,4 +214,27 @@ router.delete(
  */
 router.get('/:id/file', controller.serveFile);
 
+/**
+ * @swagger
+ * /user-designs/{id}/view:
+ *   get:
+ *     tags: [User Designs]
+ *     summary: View a design file inline (for use in <img src="..."> or browser preview)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: User design ID whose file to view
+ *     responses:
+ *       200:
+ *         description: File served inline with correct Content-Type
+ *       404:
+ *         description: File not found
+ */
+router.get('/:id/view', controller.viewFile);
+
 module.exports = router;

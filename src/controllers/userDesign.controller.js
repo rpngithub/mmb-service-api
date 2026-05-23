@@ -96,3 +96,16 @@ exports.serveFile = async (req, res, next) => {
     res.download(filePath, path.basename(filePath));
   } catch (err) { next(err); }
 };
+
+// GET /user-designs/:id/view  — serve file inline (for <img src="...">, browser preview)
+exports.viewFile = async (req, res, next) => {
+  try {
+    const userDesign = await userDesignService.getUserDesignByMnemonicId(req.params.id);
+    if (!userDesign || !userDesign.design) return res.status(404).json({ error: 'UserDesign not found' });
+
+    const filePath = path.resolve(userDesign.design.file_url);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File not found on server' });
+
+    res.sendFile(filePath);
+  } catch (err) { next(err); }
+};
