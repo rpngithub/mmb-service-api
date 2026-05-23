@@ -1,7 +1,7 @@
 const Joi = require('joi');
 
 exports.createUserDesignSchema = Joi.object({
-  user_business_id: Joi.number().integer().required(),
+  user_business_id: Joi.string().required(),
   description: Joi.string().allow('', null),
   visibility: Joi.string().valid('public', 'private').default('private'),
 });

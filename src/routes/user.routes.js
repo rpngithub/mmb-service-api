@@ -63,7 +63,7 @@ router.post('/', authenticate, authorize('ADMIN'), validate(userValidator.create
  *       403:
  *         description: Forbidden
  */
-router.get('/', authenticate, authorize('ADMIN', 'CUSTOMER_SUPPORT'), controller.getAll);
+router.get('/', authenticate, authorize('ADMIN', 'CUSTOMER_SUPPORT','DESIGNER'), controller.getAll);
 
 /**
  * @swagger
@@ -85,7 +85,7 @@ router.get('/', authenticate, authorize('ADMIN', 'CUSTOMER_SUPPORT'), controller
  *       404:
  *         description: User not found
  */
-router.get('/:id', authenticate, authorize('ADMIN', 'CUSTOMER_SUPPORT'), controller.getById);
+router.get('/:id', authenticate, authorize('ADMIN', 'CUSTOMER_SUPPORT','DESIGNER'), controller.getById);
 
 /**
  * @swagger

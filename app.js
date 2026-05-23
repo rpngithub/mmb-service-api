@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const { errorHandler } = require('./src/middlewares/error.middleware');
+require('./src/models/associations');
 const routes = require('./src/routes');
 const generalLimiter = require('./src/middlewares/rateLimit.middleware');
 

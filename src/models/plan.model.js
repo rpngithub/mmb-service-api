@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('./index');
-const { populate } = require('dotenv');
 
 const Plan = sequelize.define('Plan', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },

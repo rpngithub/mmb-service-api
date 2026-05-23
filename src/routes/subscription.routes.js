@@ -149,7 +149,7 @@ router.post('/', authenticate, authorize('ADMIN'), validate(subscriptionValidato
  *       403:
  *         description: Forbidden
  */
-router.get('/', authenticate, authorize('ADMIN'), controller.getAll);
+router.get('/', authenticate, authorize('ADMIN','DESIGNER'), controller.getAll);
 
 /**
  * @swagger

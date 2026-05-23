@@ -7,7 +7,7 @@ exports.createPlan = Joi.object({
   price: Joi.number().positive().required(),
   duration: Joi.number().integer().positive().required(),
   duration_unit: Joi.string().valid('MONTH', 'YEAR').required(),
-  features: Joi.object().required(),
+  features: Joi.array().items(Joi.string()).required(),
   popular: Joi.boolean(),
 });
 
@@ -18,6 +18,6 @@ exports.updatePlan = Joi.object({
   price: Joi.number().positive(),
   duration: Joi.number().integer().positive(),
   duration_unit: Joi.string().valid('MONTH', 'YEAR'),
-  features: Joi.object(),
+  features: Joi.array().items(Joi.string()),
   popular: Joi.boolean(),
 });

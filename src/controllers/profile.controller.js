@@ -74,11 +74,11 @@ exports.updateProfile = async (req, res, next) => {
     }
 
     if (userBusiness && Object.keys(userBusiness).length > 0) {
-      if (userBusiness.business_id === -1 && !userBusiness.business_other) {
+      if ((userBusiness.business_id === -1 || userBusiness.business_id === null || userBusiness.business_id === undefined || userBusiness.business_id === '') && !userBusiness.business_other) {
         return res.status(400).json({ error: 'Please provide a value for "Other" business' });
       }
       // remove business_id if it's -1 (indicating 'Other') to avoid foreign key issues
-      if (userBusiness.business_id === -1) {
+      if (userBusiness.business_id === -1 || userBusiness.business_id === '' || userBusiness.business_id === undefined || userBusiness.business_id === null) {
         userBusiness.business_id = null;
       }
       const ub = await userBusinessService.upsertUserBusiness(user.id, userBusiness);
