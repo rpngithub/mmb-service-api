@@ -31,5 +31,8 @@ UserDesign.belongsTo(Design,       { foreignKey: 'design_id',        as: 'design
 UserDesign.belongsTo(Subscription, { foreignKey: 'subscription_id',  as: 'subscription' });
 UserDesign.belongsTo(FreeTrial,    { foreignKey: 'free_trial_id',    as: 'free_trial' });
 
+// FreeTrial
+FreeTrial.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
 // Design
 Design.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });

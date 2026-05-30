@@ -64,3 +64,18 @@ exports.delete = async (req, res, next) => {
     res.json({ message: 'Subscription deleted' });
   } catch (err) { next(err); }
 };
+
+exports.getAllFreeTrials = async (req, res, next) => {
+  try {
+    const freeTrials = await freeTrialService.getAllFreeTrials();
+    res.json(freeTrials);
+  } catch (err) { next(err); }
+};
+
+exports.getFreeTrialById = async (req, res, next) => {
+  try {
+    const freeTrial = await freeTrialService.getFreeTrialById(req.params.id);
+    if (!freeTrial) return res.status(404).json({ error: 'Free trial not found' });
+    res.json(freeTrial);
+  } catch (err) { next(err); }
+};

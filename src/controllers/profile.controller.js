@@ -91,7 +91,7 @@ exports.updateProfile = async (req, res, next) => {
     }
 
     if (req.files && req.files.length > 0) {
-      await userAssetsService.createBulk(user.id, req.files.map(f => f.path));
+      await userAssetsService.createBulk(user.id, user.mnemonic_id, req.files);
     }
 
     res.json({ message: 'Profile updated', ...response });

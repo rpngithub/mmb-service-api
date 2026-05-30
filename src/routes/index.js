@@ -13,6 +13,7 @@ const profileRoutes = require('./profile.routes');
 const userDesignRoutes = require('./userDesign.routes');
 const inquiryRoutes = require('./inquiry.routes');
 const { sendMail } = require('../utils/mailer.util');
+const bcrypt = require('bcrypt');
 
 const router = express.Router();
 
@@ -37,6 +38,42 @@ const router = express.Router();
 router.get('/ping', (req, res) => {
     res.json({ message: 'API is running' });
 });
+
+if (process.env.NODE_ENV !== 'production') {
+    /**
+     * @swagger
+     * /bcrypt:
+     *   post:
+     *     tags: [Dev]
+     *     summary: Hash a string with bcrypt (dev/staging only)
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required: [value]
+     *             properties:
+     *               value:
+     *                 type: string
+     *               rounds:
+     *                 type: integer
+     *                 default: 10
+     *     responses:
+     *       200:
+     *         description: Bcrypt hash of the given value
+     */
+    router.post('/bcrypt', async (req, res) => {
+        try {
+            const { value, rounds = 10 } = req.body;
+            if (!value) return res.status(400).json({ error: 'value is required' });
+            const hash = await bcrypt.hash(String(value), Number(rounds));
+            res.json({ hash });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    });
+}
 
 // create a email test endpoint to verify email configuration
 if (process.env.NODE_ENV !== 'production') {
