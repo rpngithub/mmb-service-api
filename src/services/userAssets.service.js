@@ -1,12 +1,20 @@
+const path = require('path');
 const userAssetsRepository = require('../repositories/userAssets.repository');
+const { uploadFile, deleteFile } = require('../utils/s3.util');
 
 class UserAssetsService {
   async createAsset(user_id, file_url) {
     return userAssetsRepository.create({ user_id, file_url });
   }
 
-  async createBulk(user_id, file_urls) {
-    return Promise.all(file_urls.map(file_url => userAssetsRepository.create({ user_id, file_url })));
+  async createBulk(user_id, mnemonic_id, files) {
+    return Promise.all(files.map(async (file) => {
+      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      const ext = path.extname(file.originalname);
+      const key = `assets/${mnemonic_id}/${unique}${ext}`;
+      await uploadFile(file, key);
+      return userAssetsRepository.create({ user_id, file_url: key });
+    }));
   }
 
   async getAssetsByUserId(user_id) {
@@ -25,7 +33,8 @@ class UserAssetsService {
       err.status = 403;
       throw err;
     }
-    return userAssetsRepository.delete(id);
+    await userAssetsRepository.delete(id);
+    await deleteFile(asset.file_url);
   }
 }
 

@@ -171,6 +171,44 @@ router.get('/', authenticate, authorize('ADMIN','DESIGNER'), controller.getAll);
  *       404:
  *         description: Subscription not found
  */
+/**
+ * @swagger
+ * /subscriptions/free-trials:
+ *   get:
+ *     tags: [Subscriptions]
+ *     summary: Get all free trials (Admin/Designer only)
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of all free trials
+ *       403:
+ *         description: Forbidden
+ */
+router.get('/free-trials', authenticate, authorize('ADMIN', 'DESIGNER'), controller.getAllFreeTrials);
+
+/**
+ * @swagger
+ * /subscriptions/free-trials/{id}:
+ *   get:
+ *     tags: [Subscriptions]
+ *     summary: Get a free trial by ID (Admin/Designer only)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Free trial object
+ *       404:
+ *         description: Free trial not found
+ */
+router.get('/free-trials/:id', authenticate, authorize('ADMIN', 'DESIGNER'), controller.getFreeTrialById);
+
 router.get('/:id', authenticate, controller.getById);
 
 /**

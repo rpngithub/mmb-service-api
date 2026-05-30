@@ -12,7 +12,6 @@ const uploadFile = async (file, key) => {
     Key: key,
     Body: file.buffer,
     ContentType: file.mimetype,
-    ACL: 'public-read',
   };
   return s3.upload(params).promise();
 };
@@ -25,4 +24,8 @@ const getFileUrl = (key) => {
   });
 };
 
-module.exports = { s3, uploadFile, getFileUrl };
+const deleteFile = async (key) => {
+  return s3.deleteObject({ Bucket: process.env.AWS_S3_BUCKET, Key: key }).promise();
+};
+
+module.exports = { s3, uploadFile, getFileUrl, deleteFile };

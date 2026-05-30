@@ -1,10 +1,9 @@
-const path = require('path');
-const fs = require('fs');
 const User = require('../models/user.model');
 const userDesignService = require('../services/userDesign.service');
 const userBusinessService = require('../services/userBusiness.service');
 const subscriptionService = require('../services/subscription.service');
 const freeTrialService = require('../services/freeTrial.service');
+const { getFileUrl } = require('../utils/s3.util');
 
 // GET /user-designs/
 // USER role → own business designs only. ADMIN/DESIGNER → all, with optional query filters.
@@ -41,6 +40,9 @@ exports.create = async (req, res, next) => {
     const userBusiness = await userBusinessService.getUserBusinessById(user_business_id);
     if (!userBusiness) return res.status(404).json({ error: 'UserBusiness not found' });
 
+    const subscriber = await User.findByPk(userBusiness.user_id);
+    if (!subscriber) return res.status(404).json({ error: 'Subscriber user not found' });
+
     const subscription = await subscriptionService.getActiveSubscriptionByUserId(userBusiness.user_id);
     const freeTrial = await freeTrialService.getActiveFreeTrialByUserId(userBusiness.user_id);
     if (!subscription && !freeTrial) return res.status(400).json({ error: 'No active subscription or free trial found for this business' });
@@ -50,6 +52,7 @@ exports.create = async (req, res, next) => {
       subscription_id: subscription ? subscription.id : null,
       free_trial_id: freeTrial ? freeTrial.id : null,
       created_by: req.dbUser.id,
+      subscriber_mnemonic_id: subscriber.mnemonic_id,
       description,
       visibility,
     });
@@ -84,28 +87,24 @@ exports.remove = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// GET /user-designs/:id/file  — stream file to client
+// GET /user-designs/:id/file  — return signed S3 URL for download
 exports.serveFile = async (req, res, next) => {
   try {
     const userDesign = await userDesignService.getUserDesignByMnemonicId(req.params.id);
     if (!userDesign || !userDesign.design) return res.status(404).json({ error: 'UserDesign not found' });
 
-    const filePath = path.resolve(userDesign.design.file_url);
-    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File not found on server' });
-
-    res.download(filePath, path.basename(filePath));
+    const url = getFileUrl(userDesign.design.file_url);
+    res.json({ url });
   } catch (err) { next(err); }
 };
 
-// GET /user-designs/:id/view  — serve file inline (for <img src="...">, browser preview)
+// GET /user-designs/:id/view  — return signed S3 URL for inline browser view
 exports.viewFile = async (req, res, next) => {
   try {
     const userDesign = await userDesignService.getUserDesignByMnemonicId(req.params.id);
     if (!userDesign || !userDesign.design) return res.status(404).json({ error: 'UserDesign not found' });
 
-    const filePath = path.resolve(userDesign.design.file_url);
-    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File not found on server' });
-
-    res.sendFile(filePath);
+    const url = getFileUrl(userDesign.design.file_url);
+    res.json({ url });
   } catch (err) { next(err); }
 };

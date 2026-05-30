@@ -2,17 +2,23 @@ const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const userDesignRepository = require('../repositories/userDesign.repository');
 const designRepository = require('../repositories/design.repository');
+const { uploadFile, deleteFile } = require('../utils/s3.util');
 
 class UserDesignService {
   // Creates one Design record + one UserDesign record per uploaded file.
   // Returns array of created userDesign records with their linked design.
-  async createFromFiles(files, { user_business_id, subscription_id, created_by, description, visibility }) {
+  async createFromFiles(files, { user_business_id, subscription_id, free_trial_id, created_by, subscriber_mnemonic_id, description, visibility }) {
     const results = [];
     for (const file of files) {
+      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      const ext = path.extname(file.originalname);
+      const key = `designs/${subscriber_mnemonic_id}/${unique}${ext}`;
+      await uploadFile(file, key);
+
       const design = await designRepository.create({
         title: path.parse(file.originalname).name,
         description: description || null,
-        file_url: file.path,
+        file_url: key,
         created_by,
         visibility: visibility || 'private',
       });
@@ -20,6 +26,7 @@ class UserDesignService {
         mnemonic_id: 'UDS' + uuidv4(),
         user_business_id,
         subscription_id,
+        free_trial_id,
         design_id: design.id,
       });
       results.push({ ...userDesign.toJSON(), design: design.toJSON() });
@@ -54,9 +61,13 @@ class UserDesignService {
   async softDelete(mnemonic_id) {
     const userDesign = await userDesignRepository.findByMnemonicId(mnemonic_id);
     if (!userDesign) return null;
-    // Soft-delete both the link and the design record
+    const design = await designRepository.findById(userDesign.design_id);
     await designRepository.update(userDesign.design_id, { is_deleted: true });
-    return userDesignRepository.softDeleteByMnemonicId(mnemonic_id);
+    const result = await userDesignRepository.softDeleteByMnemonicId(mnemonic_id);
+    if (design && design.file_url) {
+      await deleteFile(design.file_url);
+    }
+    return result;
   }
 
   // Batch-fetch designs for a list of userDesign records (avoids N+1)
